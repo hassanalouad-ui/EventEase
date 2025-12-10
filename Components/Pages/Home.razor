@@ -1,0 +1,40 @@
+﻿@page "/"
+@inject NavigationManager Navigation
+
+<PageTitle>EventEase - Event Management Made Easy</PageTitle>
+
+<div class="home-page">
+    <div class="hero-section">
+        <h1>Welcome to EventEase</h1>
+        <p class="hero-subtitle">Your complete solution for corporate and social event management</p>
+        <button class="btn-hero" @onclick="NavigateToEvents">Browse Events</button>
+    </div>
+
+    <div class="features-section">
+        <h2>Why Choose EventEase?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">📅</span>
+                <h3>Easy Event Discovery</h3>
+                <p>Browse through a curated list of corporate and social events with detailed information.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎯</span>
+                <h3>Simple Registration</h3>
+                <p>Register for events in just a few clicks with our streamlined registration process.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🔔</span>
+                <h3>Real-time Updates</h3>
+                <p>Stay informed about event availability and get instant confirmation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void NavigateToEvents()
+    {
+        Navigation.NavigateTo("/events");
+    }
+}

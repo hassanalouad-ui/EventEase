@@ -1,0 +1,198 @@
+@page "/events"
+@using EventEase.Models
+@using EventEase.Services
+@inject NavigationManager Navigation
+@inject EventService EventService
+@inject UserSessionService SessionService
+@implements IDisposable
+
+<PageTitle>Events - EventEase</PageTitle>
+
+<div class="events-page">
+    <div class="page-header">
+        <h1>Upcoming Events</h1>
+        <p class="page-subtitle">Browse and register for exciting events</p>
+    </div>
+
+    <div class="filter-section">
+        <div class="search-box">
+            <input type="text" 
+                   class="form-control" 
+                   placeholder="Search events..." 
+                   @bind="searchTerm" 
+                   @bind:event="oninput"
+                   @bind:after="FilterEvents" />
+        </div>
+        <div class="filter-controls">
+            <label>Category:</label>
+            <select class="form-select" @bind="selectedCategory" @bind:after="FilterEvents">
+                <option value="">All Categories</option>
+                <option value="Conference">Conference</option>
+                <option value="Corporate">Corporate</option>
+                <option value="Social">Social</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="session-summary">
+        <div>
+            <strong>User:</strong> @(SessionService.UserName ?? "Guest")
+            @if (!string.IsNullOrWhiteSpace(SessionService.Email))
+            {
+                <span>(@SessionService.Email)</span>
+            }
+        </div>
+        <div>
+            <strong>Registered Events:</strong> @SessionService.RegisteredCount
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading events...</p>
+        </div>
+    }
+    else if (filteredEvents == null || !filteredEvents.Any())
+    {
+        <div class="no-events">
+            <p>No events found matching your criteria.</p>
+        </div>
+    }
+    else
+    {
+        <div class="events-virtualized">
+            <Virtualize Items="filteredEvents" ItemSize="260" Context="eventItem">
+                <ItemContent>
+                    <EventCard 
+                        EventItem="@eventItem"
+                        IsRegistered="@IsUserRegistered(eventItem.Id)"
+                        OnViewDetailsClick="@HandleViewDetails"
+                        OnRegisterClick="@HandleRegister" />
+                </ItemContent>
+            </Virtualize>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Event> allEvents = new();
+    private List<Event> filteredEvents = new();
+    private string searchTerm = string.Empty;
+    private string selectedCategory = string.Empty;
+    private bool isLoading = true;
+    private System.Threading.Timer? debounceTimer;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            // Load all events from the service
+            allEvents = EventService.GetAllEvents() ?? new List<Event>();
+            filteredEvents = allEvents;
+        }
+        catch (Exception)
+        {
+            allEvents = new List<Event>();
+            filteredEvents = new List<Event>();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// Filter events based on search term and category
+    /// Performance optimized with early returns and null checks
+    /// </summary>
+    private void FilterEvents()
+    {
+        // Debounce the filter operation to avoid excessive filtering during typing
+        debounceTimer?.Dispose();
+        debounceTimer = new System.Threading.Timer(_ =>
+        {
+            InvokeAsync(() =>
+            {
+                PerformFilter();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite);
+    }
+
+    private void PerformFilter()
+    {
+        if (allEvents == null || allEvents.Count == 0)
+        {
+            filteredEvents = new List<Event>();
+            return;
+        }
+
+        // Use LINQ efficiently with null checks
+        var query = allEvents.AsEnumerable();
+
+        // Apply search filter if present
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var lowerSearchTerm = searchTerm.ToLowerInvariant();
+            query = query.Where(e =>
+                (!string.IsNullOrEmpty(e.Name) && e.Name.Contains(lowerSearchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(e.Description) && e.Description.Contains(lowerSearchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(e.Location) && e.Location.Contains(lowerSearchTerm, StringComparison.OrdinalIgnoreCase))
+            );
+        }
+
+        // Apply category filter if present
+        if (!string.IsNullOrWhiteSpace(selectedCategory))
+        {
+            query = query.Where(e => e.Category == selectedCategory);
+        }
+
+        // Convert to list once at the end
+        filteredEvents = query.ToList();
+    }
+
+    private bool IsUserRegistered(int eventId) => SessionService.IsRegistered(eventId);
+
+    /// <summary>
+    /// Navigate to event details page with error handling
+    /// </summary>
+    private void HandleViewDetails(int eventId)
+    {
+        try
+        {
+            if (eventId > 0)
+            {
+                Navigation.NavigateTo($"/events/{eventId}");
+            }
+        }
+        catch (Exception)
+        {
+            // Handle navigation error gracefully
+        }
+    }
+
+    /// <summary>
+    /// Navigate to registration page with error handling
+    /// </summary>
+    private void HandleRegister(int eventId)
+    {
+        try
+        {
+            if (eventId > 0)
+            {
+                Navigation.NavigateTo($"/events/{eventId}/register");
+            }
+        }
+        catch (Exception)
+        {
+            // Handle navigation error gracefully
+        }
+    }
+
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}

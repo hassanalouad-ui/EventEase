@@ -1,0 +1,142 @@
+@using EventEase.Models
+
+@if (EventItem == null)
+{
+    <div class="event-card event-card-error">
+        <p class="error-text">⚠️ Event data is unavailable</p>
+    </div>
+}
+else
+{
+    <div class="event-card @(IsRegistered ? "event-card-registered" : string.Empty)">
+        <div class="event-card-header">
+            <h3 class="event-name">@GetSafeString(EventItem.Name, "Unnamed Event")</h3>
+            <span class="event-category">@GetSafeString(EventItem.Category, "General")</span>
+            @if (IsRegistered)
+            {
+                <span class="event-badge">You're registered</span>
+            }
+        </div>
+        <div class="event-card-body">
+            <div class="event-detail">
+                <span class="detail-icon">📅</span>
+                <span class="detail-text">@FormatDate(EventItem.Date)</span>
+            </div>
+            <div class="event-detail">
+                <span class="detail-icon">📍</span>
+                <span class="detail-text">@GetSafeString(EventItem.Location, "Location TBA")</span>
+            </div>
+            <div class="event-detail">
+                <span class="detail-icon">👥</span>
+                <span class="detail-text">@EventItem.RegisteredAttendees / @EventItem.Capacity attendees</span>
+            </div>
+            <p class="event-description">@GetSafeString(EventItem.Description, "No description available.")</p>
+        </div>
+        <div class="event-card-footer">
+            <div class="capacity-bar">
+                <div class="capacity-fill" style="width: @GetCapacityPercentage()%"></div>
+            </div>
+            <div class="event-actions">
+                <button class="btn btn-primary" @onclick="OnViewDetails">View Details</button>
+                <button class="btn btn-secondary" @onclick="OnRegister" disabled="@IsRegisterDisabled()">
+                    @(IsEventFull() ? "Event Full" : IsRegistered ? "Registered" : "Register")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The event to display in the card
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public Event? EventItem { get; set; }
+
+    /// <summary>
+    /// Event callback when View Details button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnViewDetailsClick { get; set; }
+
+    /// <summary>
+    /// Event callback when Register button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnRegisterClick { get; set; }
+
+    /// <summary>
+    /// Indicates if the current user is already registered for this event.
+    /// </summary>
+    [Parameter]
+    public bool IsRegistered { get; set; }
+
+    /// <summary>
+    /// Calculate the capacity percentage for the progress bar
+    /// </summary>
+    private double GetCapacityPercentage()
+    {
+        if (EventItem == null || EventItem.Capacity == 0) return 0;
+        var percentage = (double)EventItem.RegisteredAttendees / EventItem.Capacity * 100;
+        return Math.Min(Math.Max(percentage, 0), 100); // Clamp between 0-100
+    }
+
+    /// <summary>
+    /// Check if the event is full
+    /// </summary>
+    private bool IsEventFull()
+    {
+        return EventItem != null && EventItem.RegisteredAttendees >= EventItem.Capacity;
+    }
+
+    /// <summary>
+    /// Check if registration should be disabled.
+    /// </summary>
+    private bool IsRegisterDisabled() => IsEventFull() || IsRegistered;
+
+    /// <summary>
+    /// Safely get a string value with fallback
+    /// </summary>
+    private string GetSafeString(string? value, string fallback)
+    {
+        return string.IsNullOrWhiteSpace(value) ? fallback : value;
+    }
+
+    /// <summary>
+    /// Format date safely
+    /// </summary>
+    private string FormatDate(DateTime date)
+    {
+        try
+        {
+            return date == default ? "Date TBA" : date.ToString("MMMM dd, yyyy 'at' hh:mm tt");
+        }
+        catch
+        {
+            return "Date TBA";
+        }
+    }
+
+    /// <summary>
+    /// Handle View Details click
+    /// </summary>
+    private async Task OnViewDetails()
+    {
+        if (EventItem != null)
+        {
+            await OnViewDetailsClick.InvokeAsync(EventItem.Id);
+        }
+    }
+
+    /// <summary>
+    /// Handle Register click
+    /// </summary>
+    private async Task OnRegister()
+    {
+        if (EventItem != null && !IsEventFull())
+        {
+            await OnRegisterClick.InvokeAsync(EventItem.Id);
+        }
+    }
+}

@@ -1,0 +1,300 @@
+@page "/events/{id:int}/register"
+@inject NavigationManager Navigation
+@inject EventService EventService
+@inject UserSessionService SessionService
+
+<PageTitle>Register - @eventItem?.Name - EventEase</PageTitle>
+
+<div class="registration-page">
+    @if (eventItem == null)
+    {
+        <div class="loading">
+            <p>Loading registration form...</p>
+        </div>
+    }
+    else if (registrationComplete)
+    {
+        <div class="success-message">
+            <div class="success-icon">✓</div>
+            <h1>Registration Successful!</h1>
+            <p>You have successfully registered for <strong>@eventItem.Name</strong></p>
+            <p class="confirmation-details">
+                📅 @eventItem.Date.ToString("MMMM dd, yyyy 'at' hh:mm tt")<br/>
+                📍 @eventItem.Location
+            </p>
+            <div class="success-actions">
+                <button class="btn btn-primary" @onclick="ViewEventDetails">View Event Details</button>
+                <button class="btn btn-secondary" @onclick="BackToEvents">Browse More Events</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="registration-form-container">
+            <button class="btn-back" @onclick="GoBack">← Back to Event Details</button>
+            
+            <div class="form-header">
+                <h1>Register for Event</h1>
+                <div class="event-info-summary">
+                    <h2>@eventItem.Name</h2>
+                    <p>📅 @eventItem.Date.ToString("MMMM dd, yyyy")</p>
+                    <p>📍 @eventItem.Location</p>
+                </div>
+            </div>
+
+            <div class="registration-form">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" 
+                           id="firstName" 
+                           class="form-control" 
+                           @bind="firstName" 
+                           @bind:event="oninput"
+                           placeholder="Enter your first name" />
+                    @if (fieldErrors.TryGetValue("firstName", out var firstNameError))
+                    {
+                        <div class="field-error">@firstNameError</div>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" 
+                           id="lastName" 
+                           class="form-control" 
+                           @bind="lastName" 
+                           @bind:event="oninput"
+                           placeholder="Enter your last name" />
+                    @if (fieldErrors.TryGetValue("lastName", out var lastNameError))
+                    {
+                        <div class="field-error">@lastNameError</div>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" 
+                           id="email" 
+                           class="form-control" 
+                           @bind="email" 
+                           @bind:event="oninput"
+                           placeholder="your.email@example.com" />
+                    @if (fieldErrors.TryGetValue("email", out var emailError))
+                    {
+                        <div class="field-error">@emailError</div>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" 
+                           id="phone" 
+                           class="form-control" 
+                           @bind="phone" 
+                           @bind:event="oninput"
+                           placeholder="(555) 123-4567" />
+                </div>
+
+                <div class="form-group">
+                    <label for="company">Company/Organization</label>
+                    <input type="text" 
+                           id="company" 
+                           class="form-control" 
+                           @bind="company" 
+                           @bind:event="oninput"
+                           placeholder="Enter your company name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="comments">Special Requirements or Comments</label>
+                    <textarea id="comments" 
+                              class="form-control" 
+                              rows="4" 
+                              @bind="comments" 
+                              @bind:event="oninput"
+                              placeholder="Any dietary restrictions, accessibility needs, or questions..."></textarea>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" @bind="agreeToTerms" />
+                        I agree to the terms and conditions *
+                    </label>
+                    @if (fieldErrors.TryGetValue("terms", out var termsError))
+                    {
+                        <div class="field-error">@termsError</div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="error-message">
+                        @errorMessage
+                    </div>
+                }
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                    <button class="btn btn-primary" 
+                            @onclick="SubmitRegistration" 
+                            disabled="@(!IsFormValid())">
+                        Complete Registration
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? eventItem;
+    private bool registrationComplete = false;
+    private string errorMessage = string.Empty;
+    private Dictionary<string, string> fieldErrors = new();
+
+    // Form fields with two-way data binding
+    private string firstName = string.Empty;
+    private string lastName = string.Empty;
+    private string email = string.Empty;
+    private string phone = string.Empty;
+    private string company = string.Empty;
+    private string comments = string.Empty;
+    private bool agreeToTerms = false;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            eventItem = EventService.GetEventById(Id);
+            
+            if (eventItem == null)
+            {
+                Navigation.NavigateTo("/events", replace: true);
+                return;
+            }
+            
+            if (eventItem.RegisteredAttendees >= eventItem.Capacity)
+            {
+                errorMessage = "Sorry, this event is now full.";
+            }
+
+            // Prefill from session if available
+            if (!string.IsNullOrWhiteSpace(SessionService.UserName))
+            {
+                var parts = SessionService.UserName.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length > 0) firstName = parts[0];
+                if (parts.Length > 1) lastName = parts[1];
+            }
+            if (!string.IsNullOrWhiteSpace(SessionService.Email))
+            {
+                email = SessionService.Email;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading event: {ex.Message}";
+        }
+    }
+
+    private bool IsFormValid()
+    {
+        fieldErrors.Clear();
+        
+        if (string.IsNullOrWhiteSpace(firstName))
+            fieldErrors["firstName"] = "First name is required";
+            
+        if (string.IsNullOrWhiteSpace(lastName))
+            fieldErrors["lastName"] = "Last name is required";
+            
+        if (string.IsNullOrWhiteSpace(email))
+            fieldErrors["email"] = "Email is required";
+        else if (!IsValidEmail(email))
+            fieldErrors["email"] = "Please enter a valid email address";
+            
+        if (!agreeToTerms)
+            fieldErrors["terms"] = "You must agree to the terms and conditions";
+
+        return fieldErrors.Count == 0;
+    }
+
+    private bool IsValidEmail(string emailToValidate)
+    {
+        if (string.IsNullOrWhiteSpace(emailToValidate))
+            return false;
+            
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(emailToValidate);
+            return addr.Address == emailToValidate;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void SubmitRegistration()
+    {
+        errorMessage = string.Empty;
+        
+        if (!IsFormValid())
+        {
+            errorMessage = "Please correct the errors below:";
+            return;
+        }
+
+        if (eventItem == null)
+        {
+            errorMessage = "Event not found. Please return to the event list.";
+            return;
+        }
+
+        try
+        {
+            // Attempt to register for the event
+            bool success = EventService.RegisterForEvent(Id);
+            
+            if (success)
+            {
+                registrationComplete = true;
+                errorMessage = string.Empty;
+
+                // Track session data and registration
+                var displayName = $"{firstName} {lastName}".Trim();
+                SessionService.SetUserProfile(displayName, email);
+                SessionService.AddRegistration(Id);
+            }
+            else
+            {
+                errorMessage = "Registration failed. The event may be full or no longer available.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"An error occurred during registration: {ex.Message}";
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo($"/events/{Id}");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo($"/events/{Id}");
+    }
+
+    private void ViewEventDetails()
+    {
+        Navigation.NavigateTo($"/events/{Id}");
+    }
+
+    private void BackToEvents()
+    {
+        Navigation.NavigateTo("/events");
+    }
+}

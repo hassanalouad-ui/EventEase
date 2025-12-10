@@ -1,0 +1,93 @@
+.error-page[b-3i9nip8c8t] {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.error-content[b-3i9nip8c8t] {
+    text-align: center;
+    max-width: 600px;
+}
+
+.error-code[b-3i9nip8c8t] {
+    font-size: 8rem;
+    font-weight: 700;
+    color: #512bd4;
+    line-height: 1;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.error-content h1[b-3i9nip8c8t] {
+    font-size: 2.5rem;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.error-message[b-3i9nip8c8t] {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.error-actions[b-3i9nip8c8t] {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn[b-3i9nip8c8t] {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary[b-3i9nip8c8t] {
+    background: #512bd4;
+    color: white;
+}
+
+.btn-primary:hover[b-3i9nip8c8t] {
+    background: #3d1fa3;
+    transform: translateY(-2px);
+}
+
+.btn-secondary[b-3i9nip8c8t] {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover[b-3i9nip8c8t] {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .error-code[b-3i9nip8c8t] {
+        font-size: 5rem;
+    }
+
+    .error-content h1[b-3i9nip8c8t] {
+        font-size: 2rem;
+    }
+
+    .error-message[b-3i9nip8c8t] {
+        font-size: 1rem;
+    }
+
+    .error-actions[b-3i9nip8c8t] {
+        flex-direction: column;
+    }
+
+    .btn[b-3i9nip8c8t] {
+        width: 100%;
+    }
+}

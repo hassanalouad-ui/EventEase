@@ -1,0 +1,228 @@
+.registration-page[b-fjm1wa946m] {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.loading[b-fjm1wa946m] {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+}
+
+.registration-form-container[b-fjm1wa946m] {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+}
+
+.btn-back[b-fjm1wa946m] {
+    background: none;
+    border: none;
+    color: #512bd4;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    margin-bottom: 1rem;
+    transition: color 0.2s;
+}
+
+.btn-back:hover[b-fjm1wa946m] {
+    color: #3d1fa3;
+}
+
+.form-header[b-fjm1wa946m] {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.form-header h1[b-fjm1wa946m] {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.event-info-summary[b-fjm1wa946m] {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.event-info-summary h2[b-fjm1wa946m] {
+    color: #512bd4;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+
+.event-info-summary p[b-fjm1wa946m] {
+    color: #666;
+    margin: 0.25rem 0;
+}
+
+.registration-form[b-fjm1wa946m] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group[b-fjm1wa946m] {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label[b-fjm1wa946m] {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.form-control[b-fjm1wa946m] {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus[b-fjm1wa946m] {
+    outline: none;
+    border-color: #512bd4;
+    box-shadow: 0 0 0 3px rgba(81, 43, 212, 0.1);
+}
+
+textarea.form-control[b-fjm1wa946m] {
+    resize: vertical;
+    font-family: inherit;
+}
+
+.checkbox-group label[b-fjm1wa946m] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"][b-fjm1wa946m] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.error-message[b-fjm1wa946m] {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid #f5c6cb;
+}
+
+.field-error[b-fjm1wa946m] {
+    color: #c82333;
+    font-size: 0.9rem;
+    margin-top: 0.35rem;
+}
+
+.form-actions[b-fjm1wa946m] {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.btn[b-fjm1wa946m] {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary[b-fjm1wa946m] {
+    background: #512bd4;
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled)[b-fjm1wa946m] {
+    background: #3d1fa3;
+}
+
+.btn-primary:disabled[b-fjm1wa946m] {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.btn-secondary[b-fjm1wa946m] {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover[b-fjm1wa946m] {
+    background: #5a6268;
+}
+
+.success-message[b-fjm1wa946m] {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    text-align: center;
+}
+
+.success-icon[b-fjm1wa946m] {
+    width: 80px;
+    height: 80px;
+    background: #28a745;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto 1.5rem;
+}
+
+.success-message h1[b-fjm1wa946m] {
+    color: #28a745;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.success-message p[b-fjm1wa946m] {
+    color: #555;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.confirmation-details[b-fjm1wa946m] {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+    line-height: 1.8;
+}
+
+.success-actions[b-fjm1wa946m] {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+    .registration-page[b-fjm1wa946m] {
+        padding: 1rem;
+    }
+
+    .registration-form-container[b-fjm1wa946m] {
+        padding: 1.5rem;
+    }
+
+    .form-actions[b-fjm1wa946m], .success-actions[b-fjm1wa946m] {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,170 @@
+@page "/events/{id:int}"
+@inject NavigationManager Navigation
+@inject EventService EventService
+@inject UserSessionService SessionService
+
+<PageTitle>@eventItem?.Name - EventEase</PageTitle>
+
+<div class="event-details-page">
+    @if (isLoading)
+    {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading event details...</p>
+        </div>
+    }
+    else if (eventItem == null || eventNotFound)
+    {
+        <div class="error-container">
+            <div class="error-icon">🔍</div>
+            <h1>Event Not Found</h1>
+            <p>Sorry, the event you're looking for doesn't exist or has been removed.</p>
+            <button class="btn-primary" @onclick="GoBack">← Back to Events</button>
+        </div>
+    }
+    else
+    {
+        <div class="details-header">
+            <button class="btn-back" @onclick="GoBack">← Back to Events</button>
+            <h1 class="event-title">@eventItem.Name</h1>
+            <span class="event-category-badge">@eventItem.Category</span>
+        </div>
+
+        <div class="details-content">
+            <div class="details-main">
+                <section class="details-section">
+                    <h2>Event Information</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-icon">📅</span>
+                            <div class="info-content">
+                                <strong>Date & Time</strong>
+                                <p>@eventItem.Date.ToString("MMMM dd, yyyy 'at' hh:mm tt")</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">📍</span>
+                            <div class="info-content">
+                                <strong>Location</strong>
+                                <p>@eventItem.Location</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">👥</span>
+                            <div class="info-content">
+                                <strong>Capacity</strong>
+                                <p>@eventItem.RegisteredAttendees / @eventItem.Capacity attendees</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="details-section">
+                    <h2>About This Event</h2>
+                    <p class="event-full-description">@eventItem.Description</p>
+                </section>
+
+                <section class="details-section">
+                    <h2>Availability</h2>
+                    <div class="availability-info">
+                        <div class="availability-bar">
+                            <div class="availability-fill" style="width: @GetCapacityPercentage()%"></div>
+                        </div>
+                        <p class="availability-text">
+                            @GetAvailabilityText()
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="details-sidebar">
+                <div class="registration-card">
+                    <h3>Register for Event</h3>
+                    <div class="registration-info">
+                        <p class="spots-left">
+                            <strong>@GetSpotsLeft()</strong> spots remaining
+                        </p>
+                        <button class="btn-register" 
+                                @onclick="HandleRegister" 
+                                disabled="@IsEventFull() || SessionService.IsRegistered(Id)">
+                            @(IsEventFull() ? "Event Full" : SessionService.IsRegistered(Id) ? "You're Registered" : "Register Now")
+                        </button>
+                        <div class="session-status">
+                            <strong>Your status:</strong> @(SessionService.IsRegistered(Id) ? "Registered" : "Not registered")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? eventItem;
+    private bool isLoading = true;
+    private bool eventNotFound = false;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            eventItem = EventService.GetEventById(Id);
+            eventNotFound = (eventItem == null);
+        }
+        catch (Exception)
+        {
+            eventNotFound = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/events");
+    }
+
+    private void HandleRegister()
+    {
+        Navigation.NavigateTo($"/events/{Id}/register");
+    }
+
+    private double GetCapacityPercentage()
+    {
+        if (eventItem == null || eventItem.Capacity == 0) return 0;
+        return (double)eventItem.RegisteredAttendees / eventItem.Capacity * 100;
+    }
+
+    private bool IsEventFull()
+    {
+        return eventItem != null && eventItem.RegisteredAttendees >= eventItem.Capacity;
+    }
+
+    private int GetSpotsLeft()
+    {
+        if (eventItem == null) return 0;
+        return eventItem.Capacity - eventItem.RegisteredAttendees;
+    }
+
+    private string GetAvailabilityText()
+    {
+        if (eventItem == null) return string.Empty;
+        
+        var spotsLeft = GetSpotsLeft();
+        var percentage = GetCapacityPercentage();
+
+        if (spotsLeft == 0)
+            return "This event is now full.";
+        else if (percentage >= 90)
+            return $"Hurry! Only {spotsLeft} spots left!";
+        else if (percentage >= 75)
+            return $"{spotsLeft} spots available. Register soon!";
+        else
+            return $"Plenty of space available with {spotsLeft} spots remaining.";
+    }
+}
